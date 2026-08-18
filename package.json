@@ -1,0 +1,25 @@
+{
+  "name": "tazkara",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI that checks movie showtimes on two Cairo cinema chains, picks the best contiguous seats from live seat maps, and prints the checkout link",
+  "main": "tazkara.js",
+  "bin": {
+    "tazkara": "./tazkara.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node tazkara.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "cinema",
+    "showtimes",
+    "tickets",
+    "seats",
+    "cairo",
+    "cli"
+  ],
+  "license": "MIT"
+}
