@@ -17,6 +17,7 @@
   ],
   "scripts": {
     "test": "node --test",
+    "lint": "eslint .",
     "start": "node tazkara.js",
     "prepublishOnly": "node --test"
   },
@@ -41,5 +42,10 @@
     "egypt",
     "cli"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "17.15.0"
+  }
 }

@@ -45,7 +45,8 @@ node tazkara.js --movie "<title>" --date <d> --seats <n> --json
 ## Conventions
 
 - Plain CommonJS, Node ≥ 18, **zero runtime dependencies** — keep it that way.
-  `fetch` and `crypto` are the built-ins.
+  `fetch` and `crypto` are the built-ins. ESLint is the only dev dependency;
+  tests need no `npm install`.
 - Adapters return a common session shape: `{ chain, cinemaName, format, date,
   time (24h "HH:MM"), ... }` plus chain-specific IDs the seat/checkout steps
   need. Catalogue entries are `{ id, title }` regardless of chain.
@@ -55,7 +56,8 @@ node tazkara.js --movie "<title>" --date <d> --seats <n> --json
   `test.js` from a real response.
 - Warnings use `note()`/`warn()` in `tazkara.js` and go to stderr so stdout
   stays parseable.
-- Run `npm test` before committing. Tests must not touch the network.
+- Run `npm test` and `npm run lint` before committing; CI (`.github/workflows/ci.yml`)
+  runs both on every push and PR. Tests must not touch the network.
 
 ## Things that break
 
