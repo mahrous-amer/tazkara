@@ -1,19 +1,27 @@
-# Publishes to npm when a GitHub release is published, via npm trusted
-# publishing (OIDC): no NPM_TOKEN secret. npmjs.com must list this repo and
-# this filename (publish.yml) as the package's trusted publisher.
-name: Publish to npm
+# Publishes on every published GitHub release:
+#   - npmjs.com as `tazkara`, via npm trusted publishing (OIDC, no token
+#     secret). npmjs.com lists this repo + this filename as trusted publisher.
+#   - GitHub Packages as `@mahrous-amer/tazkara` (that registry only accepts
+#     names scoped to the repo owner), using the built-in GITHUB_TOKEN.
+# Running it by hand (workflow_dispatch) publishes the current version to
+# GitHub Packages only; npm releases always go through a GitHub release.
+name: Publish
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write # lets npm verify this run came from this repo/workflow
 
 jobs:
-  publish:
+  npm:
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets npm verify this run came from this repo/workflow
     steps:
       # Pinned to commit SHAs: this job can publish to npm, so a repointed
       # action tag must not be able to run code here.
@@ -39,3 +47,37 @@ jobs:
       - run: npm test
 
       - run: npm publish --access public
+
+  github-packages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: '@mahrous-amer'
+
+      - name: Release tag must match package.json version
+        if: github.event_name == 'release'
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$pkg" ]; then
+            echo "::error::Release tag $GITHUB_REF_NAME does not match package.json version $pkg"
+            exit 1
+          fi
+
+      - run: npm test
+
+      # Scope the name for this registry only; the committed package.json keeps
+      # the unscoped npmjs.com name.
+      - run: npm pkg set name=@mahrous-amer/tazkara
+
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
