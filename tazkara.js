@@ -104,7 +104,30 @@ async function gatherSessions(isoDate, resolved) {
 }
 
 function warn(label, err) {
-  note(`${label} lookup failed: ${err.message}`);
+  // undici reports every network failure as a bare "fetch failed"; the useful
+  // part (timeout, DNS, reset) lives on err.cause.
+  const why = err.cause ? `${err.message} (${err.cause.code || err.cause.message})` : err.message;
+  note(`${label} lookup failed: ${why}`);
+}
+
+// How many seat maps to fetch at once. Firing a whole tier in parallel (50+
+// requests) overwhelms the per-cinema Premiere API hosts and they stop
+// accepting connections (UND_ERR_CONNECT_TIMEOUT).
+const SEAT_CONCURRENCY = 6;
+
+// Promise.all over `items`, but with at most `limit` calls of `fn` in flight.
+// Results keep the input order.
+async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i], i);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
 }
 
 function note(msg) {
@@ -197,7 +220,7 @@ async function suggestSeated(sessions, party, lang) {
 
   for (const tier of tiers) {
     const group = sessions.filter((s) => rankFormat(s.format) === tier).sort(byPreference);
-    const enriched = (await Promise.all(group.map(async (s) => {
+    const enriched = (await mapLimit(group, SEAT_CONCURRENCY, async (s) => {
       try {
         const { grid, checkoutUrl } = await seatGridFor(s, lang);
         const pick = pickBestSeats(grid, party);
@@ -207,7 +230,7 @@ async function suggestSeated(sessions, party, lang) {
         warn(`${s.chain} seats @ ${s.cinemaName} ${s.time}`, e);
         return null;
       }
-    }))).filter(Boolean);
+    })).filter(Boolean);
 
     const together = enriched.filter((e) => e.pick.together);
     if (together.length) {

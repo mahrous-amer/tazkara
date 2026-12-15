@@ -53,8 +53,24 @@ async function apiGet(path) {
   return json.encryptedData ? JSON.parse(decrypt(json.encryptedData)) : json;
 }
 
+// Network-level failures worth one more try (fetch throws; HTTP errors don't).
+const TRANSIENT = new Set([
+  'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_SOCKET', 'ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN',
+]);
+
+async function fetchRetry(url, init, attempts = 2) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fetch(url, init);
+    } catch (e) {
+      if (i >= attempts || !TRANSIENT.has(e.cause && e.cause.code)) throw e;
+      await new Promise((r) => setTimeout(r, 500 * i));
+    }
+  }
+}
+
 async function apiPost(path, data, cinemaId) {
-  const res = await fetch(PREMIERE.apiBase + path, {
+  const res = await fetchRetry(PREMIERE.apiBase + path, {
     method: 'POST',
     headers: baseHeaders(cinemaId),
     body: encryptedBody(data, cinemaId),

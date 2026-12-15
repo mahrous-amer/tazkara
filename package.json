@@ -2,23 +2,43 @@
   "name": "tazkara",
   "version": "1.0.0",
   "description": "Zero-dependency CLI that checks movie showtimes on two Cairo cinema chains, picks the best contiguous seats from live seat maps, and prints the checkout link",
-  "main": "tazkara.js",
   "bin": {
-    "tazkara": "./tazkara.js"
+    "tazkara": "tazkara.js"
   },
+  "files": [
+    "tazkara.js",
+    "premiere.js",
+    "scene.js",
+    "movies.js",
+    "seats.js",
+    "dates.js",
+    "config.js",
+    "AGENTS.md"
+  ],
   "scripts": {
     "test": "node --test",
-    "start": "node tazkara.js"
+    "start": "node tazkara.js",
+    "prepublishOnly": "node --test"
   },
   "engines": {
     "node": ">=18"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mahrous-amer/tazkara.git"
+  },
+  "homepage": "https://github.com/mahrous-amer/tazkara#readme",
+  "bugs": {
+    "url": "https://github.com/mahrous-amer/tazkara/issues"
+  },
+  "author": "Mahrous",
   "keywords": [
     "cinema",
     "showtimes",
     "tickets",
     "seats",
     "cairo",
+    "egypt",
     "cli"
   ],
   "license": "MIT"

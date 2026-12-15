@@ -35,8 +35,10 @@ node tazkara.js --movie "paw patrol" --date tomorrow --time 18 --json
 | `--lang <l>` | `en` · `ar` for Premiere checkout links | `en` |
 | `--json` | structured JSON instead of the report | off |
 
-Requires Node 18+ (uses built-in `fetch` and `crypto`). No `npm install`.
-Run the offline test suite with `npm test`.
+Requires Node 18+ (uses built-in `fetch` and `crypto`), zero dependencies.
+Install globally with `npm install -g tazkara` (then use `tazkara` in place of
+`node tazkara.js`), or run once with `npx tazkara --movies`. From a clone, run
+the offline test suite with `npm test`.
 
 ### Movie resolution
 
